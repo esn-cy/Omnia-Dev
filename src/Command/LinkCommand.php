@@ -13,7 +13,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'link',
-    description: 'Re-creates or updates symlinks from the module into the test environment.',
+    description: 'Re-creates or updates symlinks from the module or theme into the test environment.',
 )]
 class LinkCommand extends Command
 {
@@ -37,9 +37,10 @@ class LinkCommand extends Command
 
         $detector = new ModuleDetector($cwd);
         $symlinkManager = new SymlinkManager($detector, $envPath);
+        $extensionLabel = $detector->isTheme() ? 'Theme' : 'Module';
 
         $links = $symlinkManager->createSymlinks();
-        $io->success('Module symlinks updated successfully:');
+        $io->success(sprintf('%s symlinks updated in %s:', $extensionLabel, $symlinkManager->getExtensionRelativePath()));
         $io->listing($links);
 
         return Command::SUCCESS;

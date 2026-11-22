@@ -1,7 +1,7 @@
 {
   "name": "esn-cy/omnia-dev",
   "type": "library",
-  "description": "Development environment utilities for Omnia Drupal modules.",
+  "description": "Development environment utilities for Omnia Drupal modules and themes.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/esn-cy/omnia-dev",
   "readme": "README.md",

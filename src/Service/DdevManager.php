@@ -99,7 +99,19 @@ class DdevManager
             return;
         }
 
-        $hookCommand = 'bash -c "ln -sfn /var/dev_module/src /var/www/src 2>/dev/null || true; ln -sfn /var/dev_module/assets /var/www/assets 2>/dev/null || true; for f in /var/dev_module/*.yml; do [ -f \"\$f\" ] && ln -sfn \"\$f\" /var/www/\$(basename \"\$f\"); done; true"';
+        $dirs = implode(' ', ModuleDetector::LINKABLE_DIRS);
+        $fileGlobs = implode(
+            ' ',
+            array_map(
+                static fn(string $pattern): string => '/var/dev_module/' . $pattern,
+                ModuleDetector::LINKABLE_FILE_PATTERNS
+            )
+        );
+        $hookCommand = sprintf(
+            'for d in %s; do [ -d "/var/dev_module/$d" ] && ln -sfn "/var/dev_module/$d" "/var/www/$d"; done; for f in %s; do [ -f "$f" ] && ln -sfn "$f" "/var/www/$(basename "$f")"; done; true',
+            $dirs,
+            $fileGlobs
+        );
 
         $dirName = basename($this->envPath);
         $fallbackBin = dirname(__DIR__, 2) . '/bin/omnia-dev';

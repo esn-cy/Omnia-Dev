@@ -21,7 +21,7 @@ use Symfony\Component\Process\Process;
 
 #[AsCommand(
     name: 'init',
-    description: 'Sets up a DDEV Satellite 5 test environment for the current Drupal module.',
+    description: 'Sets up a DDEV Satellite 5 test environment for the current Drupal module or theme.',
 )]
 class InitCommand extends Command
 {
@@ -51,11 +51,15 @@ class InitCommand extends Command
 
         $machineName = $detector->getMachineName();
         if (!$machineName) {
-            $io->error('No Drupal module (*.info.yml) detected in current directory: ' . $cwd);
+            $io->error('No Drupal module or theme (*.info.yml) detected in current directory: ' . $cwd);
             return Command::FAILURE;
         }
 
-        $io->section(sprintf('Detected Module: %s (%s)', $detector->getModuleName(), $machineName));
+        $isTheme = $detector->isTheme();
+        $extensionLabel = $isTheme ? 'Theme' : 'Module';
+        $extensionLabelLower = strtolower($extensionLabel);
+
+        $io->section(sprintf('Detected %s: %s (%s)', $extensionLabel, $detector->getModuleName(), $machineName));
 
         $dirName = $input->getOption('dir');
         $envPath = $cwd . '/' . $dirName;
@@ -154,7 +158,7 @@ class InitCommand extends Command
         }
 
         // 2. Install dependencies
-        $io->section('2/5 Installing Environment & Module Dependencies');
+        $io->section(sprintf('2/5 Installing Environment & %s Dependencies', $extensionLabel));
         $extraPackages = [];
         $composerDeps = $detector->getComposerDependencies();
         foreach ($composerDeps as $pkg => $ver) {
@@ -203,12 +207,12 @@ class InitCommand extends Command
 
         $installer->configureScanIgnore();
 
-        // 3. Symlink module
-        $io->section('3/5 Symlinking Module into web/modules/custom/' . $machineName);
+        // 3. Symlink module or theme
         $symlinkManager = new SymlinkManager($detector, $envPath);
+        $io->section(sprintf('3/5 Symlinking %s into %s', $extensionLabel, $symlinkManager->getExtensionRelativePath()));
         $links = $symlinkManager->createSymlinks();
         $io->listing($links);
-        $io->success('Module symlinks created.');
+        $io->success(sprintf('%s symlinks created.', $extensionLabel));
 
         // 4. Configure & Start DDEV
         $io->section(sprintf('4/5 Configuring & Starting DDEV (Project: %s)', $projectName));
@@ -233,9 +237,9 @@ class InitCommand extends Command
             }
         }
 
-        // 5. Site Install & Enable Module
+        // 5. Site Install & Enable Module or Theme
         if (!$input->getOption('skip-install')) {
-            $io->section('5/5 Installing Drupal with Satellite Profile & Enabling Module');
+            $io->section(sprintf('5/5 Installing Drupal with Satellite Profile & Enabling %s', $extensionLabel));
             $accountName = $input->getOption('account-name');
             $accountPass = $input->getOption('account-pass');
 
@@ -260,13 +264,36 @@ class InitCommand extends Command
             ]);
 
             $allDrupalDeps = $detector->getAllDrupalDependencies();
-            $modulesToEnable = array_values(array_unique(array_merge($allDrupalDeps, [$machineName])));
-            $io->text('Enabling module and dependencies: ' . implode(', ', $modulesToEnable));
-            $enableProcess = $ddev->drush(array_merge(['pm:enable'], $modulesToEnable, ['--yes']), fn($t, $b) => $output->write($b));
-            if (!$enableProcess->isSuccessful()) {
-                $io->warning('Could not enable module automatically. Try running "ddev drush pm:enable ' . $machineName . '" manually.');
+            if ($isTheme) {
+                if (!empty($allDrupalDeps)) {
+                    $io->text('Enabling module dependencies: ' . implode(', ', $allDrupalDeps));
+                    $depsProcess = $ddev->drush(array_merge(['pm:enable'], $allDrupalDeps, ['--yes']), fn($t, $b) => $output->write($b));
+                    if (!$depsProcess->isSuccessful()) {
+                        $io->warning('Could not enable theme dependencies automatically: ' . implode(', ', $allDrupalDeps));
+                    }
+                }
+
+                $io->text('Enabling theme: ' . $machineName);
+                $enableProcess = $ddev->drush(['theme:enable', $machineName, '--yes'], fn($t, $b) => $output->write($b));
+                if (!$enableProcess->isSuccessful()) {
+                    $io->warning('Could not enable theme automatically. Try running "ddev drush theme:enable ' . $machineName . '" manually.');
+                } else {
+                    $defaultProcess = $ddev->drush(['config:set', 'system.theme', 'default', $machineName, '--yes'], fn($t, $b) => $output->write($b));
+                    if (!$defaultProcess->isSuccessful()) {
+                        $io->warning('Theme enabled, but could not set it as default. Try running "ddev drush config:set system.theme default ' . $machineName . ' --yes" manually.');
+                    } else {
+                        $io->success(sprintf('Theme "%s" enabled and set as default!', $machineName));
+                    }
+                }
             } else {
-                $io->success(sprintf('Module "%s" and dependencies enabled!', $machineName));
+                $modulesToEnable = array_values(array_unique(array_merge($allDrupalDeps, [$machineName])));
+                $io->text('Enabling module and dependencies: ' . implode(', ', $modulesToEnable));
+                $enableProcess = $ddev->drush(array_merge(['pm:enable'], $modulesToEnable, ['--yes']), fn($t, $b) => $output->write($b));
+                if (!$enableProcess->isSuccessful()) {
+                    $io->warning(sprintf('Could not enable %s automatically. Try running "ddev drush pm:enable %s" manually.', $extensionLabelLower, $machineName));
+                } else {
+                    $io->success(sprintf('Module "%s" and dependencies enabled!', $machineName));
+                }
             }
 
             // Drush cache rebuild

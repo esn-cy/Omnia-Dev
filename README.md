@@ -3,8 +3,8 @@
     Omnia Developer Utilities
 </h1>
 
-Automated developer tooling for Omnia Drupal modules to instantly scaffold and manage local DDEV test environments
-powered by **ESN Satellite 5**.
+Automated developer tooling for Omnia Drupal modules and themes to instantly scaffold and manage local DDEV test
+environments powered by **ESN Satellite 5**.
 
 ---
 
@@ -12,19 +12,23 @@ powered by **ESN Satellite 5**.
 
 - **Automated Satellite 5 Scaffolding**: Runs `composer create-project esn/satellite-project:^5.0` targeting the test
   environment directory.
-- **Dependency Detection**: Automatically discovers your module's requirements from `.info.yml` and `composer.json` and
-  installs them into the test environment.
-- **Loop-Safe Relative Symlinks**: Symlinks `src/`, `assets/`, `config/`, `templates/`, and all module root files into
-  `web/modules/custom/<module>` using relative paths that resolve seamlessly on macOS, Linux, and inside Docker
-  containers while preventing infinite recursive scanning loops.
+- **Dependency Detection**: Automatically discovers your module's or theme's requirements from `.info.yml` and
+  `composer.json` and installs them into the test environment.
+- **Loop-Safe Relative Symlinks**: Symlinks `src/`, `assets/`, `config/`, `templates/`, `css/`, `js/`, and all extension
+  root files into`web/modules/custom/<module>` (or `web/themes/custom/<theme>` for `type: theme`) using relative paths
+  that resolve seamlessly on macOS, Linux, and inside Docker containers while preventing infinite recursive scanning
+  loops.
 - **Automated DDEV Configuration**:
     - Configures DDEV with `docroot: web` and PHP 8.3+.
-    - Creates `.ddev/docker-compose.module.yaml` to mount your working module repository into the container.
-    - Automatically registers `post-start` hooks to ensure container symmetry and keep JetBrains DB connection ports in sync.
+    - Creates `.ddev/docker-compose.module.yaml` to mount your working repository into the container.
+    - Automatically registers `post-start` hooks to ensure container symmetry and keep JetBrains DB connection ports in
+      sync.
 - **Automated JetBrains Database Configuration**:
-    - Automatically creates and updates `.idea/dataSources.xml` and `.idea/dataSources.local.xml` with your DDEV database connection (`127.0.0.1:<port>/db`) so PhpStorm / DataGrip connects without manual setup or port mismatches.
-- **Automated Drupal & Satellite Installation**: Runs `drush site:install satellite`, enables your custom module, and
-  prints a one-time admin login link.
+    - Automatically creates and updates `.idea/dataSources.xml` and `.idea/dataSources.local.xml` with your DDEV
+      database connection (`127.0.0.1:<port>/db`) so PhpStorm / DataGrip connects without manual setup or port
+      mismatches.
+- **Automated Drupal & Satellite Installation**: Runs `drush site:install satellite`, enables your custom module or
+  theme (setting custom themes as default), and prints a one-time admin login link.
 
 ---
 

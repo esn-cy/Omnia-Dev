@@ -6,6 +6,35 @@ use Symfony\Component\Yaml\Yaml;
 
 class ModuleDetector
 {
+    public const array LINKABLE_DIRS = [
+        'src',
+        'assets',
+        'templates',
+        'config',
+        'css',
+        'js',
+        'images',
+        'html',
+        'fonts',
+        'includes',
+        'build',
+        'dist',
+        'components',
+    ];
+
+    public const array LINKABLE_FILE_PATTERNS = [
+        '*.yml',
+        '*.module',
+        '*.install',
+        '*.theme',
+        '*.tokens.inc',
+        '*.post_update.php',
+        'theme-settings.php',
+        'logo.*',
+        'screenshot.*',
+        'favicon.*',
+    ];
+
     private string $rootPath;
 
     public function __construct(string $rootPath)
@@ -14,7 +43,7 @@ class ModuleDetector
     }
 
     /**
-     * Finds the primary Drupal module info file.
+     * Finds the primary Drupal extension info file.
      */
     public function findInfoFile(): ?string
     {
@@ -26,7 +55,7 @@ class ModuleDetector
     }
 
     /**
-     * Returns the module machine name.
+     * Returns the extension machine name.
      */
     public function getMachineName(): ?string
     {
@@ -50,12 +79,39 @@ class ModuleDetector
     }
 
     /**
-     * Returns the human-readable module name.
+     * Returns the Drupal extension type ('module', 'theme', etc.).
+     */
+    public function getExtensionType(): string
+    {
+        $info = $this->getInfoData();
+        if (!empty($info['type'])) {
+            return strtolower((string)$info['type']);
+        }
+
+        $composerType = strtolower((string)($this->getComposerData()['type'] ?? ''));
+        if ($composerType === 'drupal-theme' || $composerType === 'drupal-custom-theme') {
+            return 'theme';
+        }
+
+        return 'module';
+    }
+
+    /**
+     * Returns true when the detected Drupal extension is a theme.
+     */
+    public function isTheme(): bool
+    {
+        return $this->getExtensionType() === 'theme';
+    }
+
+    /**
+     * Returns the human-readable module or theme name.
      */
     public function getModuleName(): string
     {
         $info = $this->getInfoData();
-        return $info['name'] ?? $this->getMachineName() ?? 'Unknown Module';
+        $fallback = $this->isTheme() ? 'Unknown Theme' : 'Unknown Module';
+        return $info['name'] ?? $this->getMachineName() ?? $fallback;
     }
 
     /**
@@ -83,11 +139,12 @@ class ModuleDetector
     }
 
     /**
-     * Detects contrib Drupal module dependencies from .info.yml (excluding core).
+     * Detects contrib Drupal module dependencies from .info.yml (excluding core and Satellite-bundled modules).
      */
     public function getDrupalDependencies(): array
     {
-        $all = $this->getAllDrupalDependencies();
+        $info = $this->getInfoData();
+        $deps = $info['dependencies'] ?? [];
 
         // Core Drupal 10/11 modules to exclude from Composer requirements
         $coreModules = [
@@ -103,7 +160,29 @@ class ModuleDetector
             'views', 'views_ui', 'workflows', 'workspaces',
         ];
 
-        return array_values(array_filter($all, fn($mod) => !in_array($mod, $coreModules, true)));
+        $result = [];
+        foreach ($deps as $dep) {
+            $cleanDep = preg_replace('/\s*\(.*?\)/', '', (string)$dep);
+            $parts = explode(':', $cleanDep);
+            $project = count($parts) > 1 ? trim($parts[0]) : '';
+            $moduleName = trim(end($parts));
+
+            if ($moduleName === '' || $moduleName === $this->getMachineName()) {
+                continue;
+            }
+
+            if ($project === 'drupal' || $project === 'satellite' || str_starts_with($moduleName, 'satellite_')) {
+                continue;
+            }
+
+            if (in_array($moduleName, $coreModules, true)) {
+                continue;
+            }
+
+            $result[] = $moduleName;
+        }
+
+        return array_values(array_unique($result));
     }
 
     /**
@@ -159,34 +238,27 @@ class ModuleDetector
     }
 
     /**
-     * Returns all relative file and directory paths in the root that belong to this module.
+     * Returns all relative file and directory paths in the root that belong to this extension.
      */
     public function getModuleFiles(): array
     {
         $items = [];
 
-        // Common directories
-        $dirs = ['src', 'assets', 'templates', 'config', 'css', 'js', 'images', 'html'];
-        foreach ($dirs as $dir) {
+        foreach (self::LINKABLE_DIRS as $dir) {
             if (is_dir($this->rootPath . '/' . $dir)) {
                 $items['dirs'][] = $dir;
             }
         }
 
-        // Common files
-        $patterns = [
-            $this->rootPath . '/*.yml',
-            $this->rootPath . '/*.module',
-            $this->rootPath . '/*.install',
-            $this->rootPath . '/*.theme',
-            $this->rootPath . '/*.tokens.inc',
-            $this->rootPath . '/*.post_update.php',
-        ];
-
-        foreach ($patterns as $pattern) {
-            foreach (glob($pattern) as $file) {
-                $items['files'][] = basename($file);
+        foreach (self::LINKABLE_FILE_PATTERNS as $pattern) {
+            foreach (glob($this->rootPath . '/' . $pattern) ?: [] as $file) {
+                if (is_file($file)) {
+                    $items['files'][] = basename($file);
+                }
             }
+        }
+        if (!empty($items['files'])) {
+            $items['files'] = array_values(array_unique($items['files']));
         }
 
         return $items;

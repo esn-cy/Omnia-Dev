@@ -18,16 +18,25 @@ class SymlinkManager
     }
 
     /**
-     * Gets the target directory where the custom module will live in Drupal.
+     * Gets the relative path within the test environment where the custom extension will live.
      */
-    public function getModuleDestination(): string
+    public function getExtensionRelativePath(): string
     {
         $machineName = $this->detector->getMachineName();
-        return $this->envPath . '/web/modules/custom/' . $machineName;
+        $baseDir = $this->detector->isTheme() ? 'web/themes/custom' : 'web/modules/custom';
+        return $baseDir . '/' . $machineName;
     }
 
     /**
-     * Creates all necessary symlinks for the module into the test environment.
+     * Gets the target directory where the custom module or theme will live in Drupal.
+     */
+    public function getModuleDestination(): string
+    {
+        return $this->envPath . '/' . $this->getExtensionRelativePath();
+    }
+
+    /**
+     * Creates all necessary symlinks for the module or theme into the test environment.
      *
      * @return array List of created links.
      */
@@ -39,7 +48,7 @@ class SymlinkManager
         $moduleItems = $this->detector->getModuleFiles();
         $created = [];
 
-        // 5 levels up: custom -> modules -> web -> env -> module repo
+        // 5 levels up: custom -> modules|themes -> web -> env -> extension repo
         $prefix = '../../../../..';
 
         // Link directories
