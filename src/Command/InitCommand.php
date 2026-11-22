@@ -10,6 +10,7 @@ use Drupal\omnia_dev\Service\ModuleDetector;
 use Drupal\omnia_dev\Service\SatelliteInstaller;
 use Drupal\omnia_dev\Service\SymlinkManager;
 use Exception;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -18,15 +19,15 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
+#[AsCommand(
+    name: 'init',
+    description: 'Sets up a DDEV Satellite 5 test environment for the current Drupal module.',
+)]
 class InitCommand extends Command
 {
-    protected static string $defaultName = 'init';
-
     protected function configure(): void
     {
         $this
-            ->setName('init')
-            ->setDescription('Sets up a DDEV Satellite 5 test environment for the current Drupal module.')
             ->addOption('dir', 'd', InputOption::VALUE_OPTIONAL, 'Directory name for the test environment', 'test-env')
             ->addOption('php', null, InputOption::VALUE_OPTIONAL, 'PHP version for DDEV', '8.3')
             ->addOption('project-name', null, InputOption::VALUE_OPTIONAL, 'DDEV project name (defaults to [composer-name]-env)')

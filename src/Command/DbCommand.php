@@ -5,22 +5,23 @@ namespace Drupal\omnia_dev\Command;
 use DOMException;
 use Drupal\omnia_dev\Service\DdevManager;
 use Drupal\omnia_dev\Service\JetBrainsManager;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(
+    name: 'db',
+    description: 'Configures or updates the JetBrains IDE database connection for the DDEV test environment.',
+    aliases: ['jetbrains:db'],
+)]
 class DbCommand extends Command
 {
-    protected static string $defaultName = 'db';
-
     protected function configure(): void
     {
         $this
-            ->setName('db')
-            ->setAliases(['jetbrains:db'])
-            ->setDescription('Configures or updates the JetBrains IDE database connection for the DDEV test environment.')
             ->addOption('dir', 'd', InputOption::VALUE_OPTIONAL, 'Directory name of the test environment', 'test-env');
     }
 
