@@ -5,6 +5,7 @@ namespace Drupal\omnia_dev;
 use Drupal\omnia_dev\Command\DbCommand;
 use Drupal\omnia_dev\Command\InitCommand;
 use Drupal\omnia_dev\Command\LinkCommand;
+use Drupal\omnia_dev\Command\TestMatrixCommand;
 use Drupal\omnia_dev\Command\UliCommand;
 use Symfony\Component\Console\Application as BaseApplication;
 
@@ -20,6 +21,7 @@ class Application extends BaseApplication
             new DbCommand(),
             new InitCommand(),
             new LinkCommand(),
+            new TestMatrixCommand(),
             new UliCommand(),
         ]);
     }

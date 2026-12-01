@@ -5,6 +5,7 @@ namespace Drupal\omnia_dev\Composer;
 use Composer\Script\Event;
 use Drupal\omnia_dev\Application;
 use Exception;
+use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
@@ -58,6 +59,22 @@ class ScriptHandler
     {
         $app = new Application();
         $input = new ArrayInput(['command' => 'db']);
+        $output = new ConsoleOutput();
+        return $app->run($input, $output);
+    }
+
+    /**
+     * Composer script hook for 'test:matrix'.
+     * Forwards any arguments passed after `--` to the `test-matrix` command.
+     *
+     * @throws Exception
+     */
+    public static function testMatrix(Event $event): int
+    {
+        $app = new Application();
+        $app->setAutoExit(false);
+        $argv = array_merge(['omnia-dev', 'test-matrix'], $event->getArguments());
+        $input = new ArgvInput($argv);
         $output = new ConsoleOutput();
         return $app->run($input, $output);
     }
