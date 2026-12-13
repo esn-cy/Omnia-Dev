@@ -116,7 +116,7 @@ class DdevManager
         $dirName = basename($this->envPath);
         $fallbackBin = dirname(__DIR__, 2) . '/bin/omnia-dev';
         $hostHookCommand = sprintf(
-            'bash -c "cd .. && if [ -x ./vendor/bin/omnia-dev ]; then ./vendor/bin/omnia-dev db --dir=%s --quiet || true; elif [ -x %s ]; then %s db --dir=%s --quiet || true; fi"',
+            'bash -c "cd .. && if [ -x ./vendor/bin/omnia-dev ]; then ./vendor/bin/omnia-dev ddev:db --dir=%s --quiet || true; elif [ -x %s ]; then %s ddev:db --dir=%s --quiet || true; fi"',
             escapeshellarg($dirName),
             escapeshellarg($fallbackBin),
             escapeshellarg($fallbackBin),

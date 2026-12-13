@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpUnused */
 
-namespace Drupal\omnia_dev\Command;
+namespace Drupal\omnia_dev\Command\Ddev;
 
 use DOMException;
 use Drupal\omnia_dev\Service\DdevManager;
@@ -20,7 +20,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 #[AsCommand(
-    name: 'init',
+    name: 'ddev:init',
     description: 'Sets up a DDEV Satellite 5 test environment for the current Drupal module or theme.',
 )]
 class InitCommand extends Command

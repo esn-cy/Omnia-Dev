@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpUnused */
 
-namespace Drupal\omnia_dev\Command;
+namespace Drupal\omnia_dev\Command\Ddev;
 
 use Drupal\omnia_dev\Service\ModuleDetector;
 use Drupal\omnia_dev\Service\SymlinkManager;
@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'link',
+    name: 'ddev:link',
     description: 'Re-creates or updates symlinks from the module or theme into the test environment.',
 )]
 class LinkCommand extends Command
@@ -31,7 +31,7 @@ class LinkCommand extends Command
         $envPath = $cwd . '/' . $dirName;
 
         if (!is_dir($envPath)) {
-            $io->error(sprintf('Test environment directory "%s" does not exist. Run "omnia-dev init" first.', $dirName));
+            $io->error(sprintf('Test environment directory "%s" does not exist. Run "omnia-dev ddev:init" first.', $dirName));
             return Command::FAILURE;
         }
 

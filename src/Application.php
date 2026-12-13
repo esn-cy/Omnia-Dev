@@ -2,12 +2,12 @@
 
 namespace Drupal\omnia_dev;
 
-use Drupal\omnia_dev\Command\DbCommand;
-use Drupal\omnia_dev\Command\GlobalLinkCommand;
-use Drupal\omnia_dev\Command\InitCommand;
-use Drupal\omnia_dev\Command\LinkCommand;
-use Drupal\omnia_dev\Command\TestMatrixCommand;
-use Drupal\omnia_dev\Command\UliCommand;
+use Drupal\omnia_dev\Command\Cli\InstallCommand;
+use Drupal\omnia_dev\Command\Ddev\DbCommand;
+use Drupal\omnia_dev\Command\Ddev\InitCommand;
+use Drupal\omnia_dev\Command\Ddev\LinkCommand;
+use Drupal\omnia_dev\Command\Ddev\UliCommand;
+use Drupal\omnia_dev\Command\Test\MatrixCommand;
 use Symfony\Component\Console\Application as BaseApplication;
 
 class Application extends BaseApplication
@@ -20,10 +20,10 @@ class Application extends BaseApplication
 
         $this->addCommands([
             new DbCommand(),
-            new GlobalLinkCommand(),
             new InitCommand(),
+            new InstallCommand(),
             new LinkCommand(),
-            new TestMatrixCommand(),
+            new MatrixCommand(),
             new UliCommand(),
         ]);
     }

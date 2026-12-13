@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpUnused */
 
-namespace Drupal\omnia_dev\Command;
+namespace Drupal\omnia_dev\Command\Test;
 
 use Drupal\omnia_dev\Service\TestMatrixRunner;
 use InvalidArgumentException;
@@ -15,11 +15,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'test-matrix',
+    name: 'test:matrix',
     description: 'Runs PHPUnit across the Drupal 10/11 and PHP version matrix in isolated Docker containers.',
-    aliases: ['test:matrix'],
 )]
-class TestMatrixCommand extends Command
+class MatrixCommand extends Command
 {
     private TestMatrixRunner $runner;
 
@@ -76,10 +75,10 @@ class TestMatrixCommand extends Command
                 <comment>composer.json</comment>, <comment>composer.lock</comment>, or <comment>vendor/</comment>.
                 
                 Examples:
-                  <info>omnia-dev test-matrix</info>
-                  <info>omnia-dev test-matrix /path/to/module --drupal=11 --php=8.4</info>
-                  <info>omnia-dev test-matrix --coverage -- --filter=MyTest</info>
-                  <info>omnia-dev test-matrix ../my-module --drupal=10 -- --testsuite=unit</info>
+                  <info>omnia-dev test:matrix</info>
+                  <info>omnia-dev test:matrix /path/to/module --drupal=11 --php=8.4</info>
+                  <info>omnia-dev test:matrix --coverage -- --filter=MyTest</info>
+                  <info>omnia-dev test:matrix ../my-module --drupal=10 -- --testsuite=unit</info>
             HELP
             );
     }
@@ -283,7 +282,7 @@ class TestMatrixCommand extends Command
 
     /**
      * Accurately separates the optional target module path from pass-through PHPUnit arguments
-     * placed after "--", even when the module path is omitted (e.g. `test-matrix -- --filter=MyTest`).
+     * placed after "--", even when the module path is omitted (e.g. `test:matrix -- --filter=MyTest`).
      *
      * @return array{0: ?string, 1: list<string>}
      */

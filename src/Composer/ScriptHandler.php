@@ -19,7 +19,7 @@ class ScriptHandler
     public static function setup(Event $event): int
     {
         $app = new Application();
-        $input = new ArrayInput(['command' => 'init']);
+        $input = new ArrayInput(['command' => 'ddev:init']);
         $output = new ConsoleOutput();
         return $app->run($input, $output);
     }
@@ -32,7 +32,7 @@ class ScriptHandler
     public static function link(Event $event): int
     {
         $app = new Application();
-        $input = new ArrayInput(['command' => 'link']);
+        $input = new ArrayInput(['command' => 'ddev:link']);
         $output = new ConsoleOutput();
         return $app->run($input, $output);
     }
@@ -45,7 +45,7 @@ class ScriptHandler
     public static function uli(Event $event): int
     {
         $app = new Application();
-        $input = new ArrayInput(['command' => 'uli']);
+        $input = new ArrayInput(['command' => 'ddev:uli']);
         $output = new ConsoleOutput();
         return $app->run($input, $output);
     }
@@ -58,14 +58,14 @@ class ScriptHandler
     public static function db(Event $event): int
     {
         $app = new Application();
-        $input = new ArrayInput(['command' => 'db']);
+        $input = new ArrayInput(['command' => 'ddev:db']);
         $output = new ConsoleOutput();
         return $app->run($input, $output);
     }
 
     /**
      * Composer script hook for 'test:matrix'.
-     * Forwards any arguments passed after `--` to the `test-matrix` command.
+     * Forwards any arguments passed after `--` to the `test:matrix` command.
      *
      * @throws Exception
      */
@@ -73,7 +73,7 @@ class ScriptHandler
     {
         $app = new Application();
         $app->setAutoExit(false);
-        $argv = array_merge(['omnia-dev', 'test-matrix'], $event->getArguments());
+        $argv = array_merge(['omnia-dev', 'test:matrix'], $event->getArguments());
         $input = new ArgvInput($argv);
         $output = new ConsoleOutput();
         return $app->run($input, $output);

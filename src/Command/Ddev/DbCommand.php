@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpUnused */
 
-namespace Drupal\omnia_dev\Command;
+namespace Drupal\omnia_dev\Command\Ddev;
 
 use DOMException;
 use Drupal\omnia_dev\Service\DdevManager;
@@ -13,9 +13,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'db',
+    name: 'ddev:db',
     description: 'Configures or updates the JetBrains IDE database connection for the DDEV test environment.',
-    aliases: ['jetbrains:db'],
 )]
 class DbCommand extends Command
 {
@@ -36,7 +35,7 @@ class DbCommand extends Command
         $envPath = $cwd . '/' . $dirName;
 
         if (!is_dir($envPath . '/.ddev')) {
-            $io->error(sprintf('DDEV configuration not found in "%s/.ddev". Run "omnia-dev init" first.', $dirName));
+            $io->error(sprintf('DDEV configuration not found in "%s/.ddev". Run "omnia-dev ddev:init" first.', $dirName));
             return Command::FAILURE;
         }
 

@@ -29,10 +29,10 @@ environments powered by **ESN Satellite 5**.
       mismatches.
 - **Automated Drupal & Satellite Installation**: Runs `drush site:install satellite`, enables your custom module or
   theme (setting custom themes as default), and prints a one-time admin login link.
-- **Global CLI Support (`global:link`)**: Install globally via Composer (`composer global require esn-cy/omnia-dev`) or
-  permanently symlink a local checkout into your `PATH` (`./bin/omnia-dev global:link`) so `omnia-dev` is available
+- **Global CLI Support (`cli:install`)**: Install globally via Composer (`composer global require esn-cy/omnia-dev`) or
+  permanently install a local checkout onto your `PATH` (`./bin/omnia-dev cli:install`) so `omnia-dev` is available
   anywhere.
-- **Cross-Platform Local Test-Matrix Runner (`test-matrix`)**: Runs PHPUnit inside isolated Docker/Podman containers
+- **Cross-Platform Local Test-Matrix Runner (`test:matrix`)**: Runs PHPUnit inside isolated Docker/Podman containers
   across **Drupal 10** and **Drupal 11** and supported PHP versions (`8.3`, `8.4`, `8.5`) without modifying your host
   PHP version, `composer.json`, `composer.lock`, or `vendor/`.
 
@@ -41,8 +41,8 @@ environments powered by **ESN Satellite 5**.
 ## Prerequisites
 
 - **PHP 8.3+** and **Composer 2** on the host (to install and invoke `omnia-dev`).
-- **Docker** (Docker Desktop, OrbStack, Docker Engine, or Podman) — required for `test-matrix` (and by DDEV).
-- **DDEV** — required for the Satellite test environment commands (`init`, `uli`, `db`).
+- **Docker** (Docker Desktop, OrbStack, Docker Engine, or Podman) — required for `test:matrix` (and by DDEV).
+- **DDEV** — required for the Satellite test environment commands (`ddev:init`, `ddev:link`, `ddev:uli`, `ddev:db`).
 
 ---
 
@@ -62,13 +62,13 @@ Alternatively, if you have a local checkout of `omnia-dev`, permanently link it 
 
 ```bash
 # macOS / Linux
-./bin/omnia-dev global:link
+./bin/omnia-dev cli:install
 
 # Windows (PowerShell / CMD)
-php bin/omnia-dev global:link
+php bin/omnia-dev cli:install
 
 # Remove later with:
-omnia-dev global:link --unlink
+omnia-dev cli:install --uninstall
 ```
 
 ### Per-Project Installation
@@ -91,25 +91,25 @@ Run the CLI binary from your module repository root:
 
 ```bash
 # Full end-to-end setup (Satellite project, DDEV, symlinks, site-install, enable module)
-./vendor/bin/omnia-dev init
+./vendor/bin/omnia-dev ddev:init
 
 # Options:
-./vendor/bin/omnia-dev init --dir=test-env --php=8.3 --account-name=admin --account-pass=admin --force
+./vendor/bin/omnia-dev ddev:init --dir=test-env --php=8.3 --account-name=admin --account-pass=admin --force
 
 # Update or refresh module symlinks if you added new directories/files
-./vendor/bin/omnia-dev link
+./vendor/bin/omnia-dev ddev:link
 
 # Generate a one-time admin login link for the test environment
-./vendor/bin/omnia-dev uli
+./vendor/bin/omnia-dev ddev:uli
 
 # Configure or refresh the JetBrains IDE database connection (.idea/dataSources.xml)
-./vendor/bin/omnia-dev db
+./vendor/bin/omnia-dev ddev:db
 
 # Run the full local Drupal 10/11 & PHP test matrix in Docker
-./vendor/bin/omnia-dev test-matrix
+./vendor/bin/omnia-dev test:matrix
 ```
 
-### 2. Local Test-Matrix Runner (`test-matrix`)
+### 2. Local Test-Matrix Runner (`test:matrix`)
 
 Test any Drupal module locally against both **Drupal 10** and **Drupal 11** across supported PHP versions on **macOS,
 Linux, and Windows** using Docker Desktop, OrbStack, Docker Engine, or Podman.
@@ -137,25 +137,25 @@ Linux, and Windows** using Docker Desktop, OrbStack, Docker Engine, or Podman.
 
 ```bash
 # Run the full matrix against the current directory (all 5 Drupal/PHP combinations)
-./vendor/bin/omnia-dev test-matrix
+./vendor/bin/omnia-dev test:matrix
 
 # Test a specific module directory
-./vendor/bin/omnia-dev test-matrix /path/to/my-drupal-module
+./vendor/bin/omnia-dev test:matrix /path/to/my-drupal-module
 
 # Filter by Drupal version (10, 11, or all) and/or PHP version (8.3, 8.4, 8.5, or all)
-./vendor/bin/omnia-dev test-matrix --drupal=10
-./vendor/bin/omnia-dev test-matrix --drupal=11 --php=8.5
-./vendor/bin/omnia-dev test-matrix --php=8.4
+./vendor/bin/omnia-dev test:matrix --drupal=10
+./vendor/bin/omnia-dev test:matrix --drupal=11 --php=8.5
+./vendor/bin/omnia-dev test:matrix --php=8.4
 
 # Enable Xdebug code coverage (XDEBUG_MODE=coverage; omitted by default with --no-coverage for speed)
-./vendor/bin/omnia-dev test-matrix --drupal=11 --php=8.4 --coverage
+./vendor/bin/omnia-dev test:matrix --drupal=11 --php=8.4 --coverage
 
 # Pass arbitrary arguments straight through to PHPUnit after "--"
-./vendor/bin/omnia-dev test-matrix -- --filter=MyTest
-./vendor/bin/omnia-dev test-matrix /path/to/module --drupal=10 -- --filter=MyTest --stop-on-failure
+./vendor/bin/omnia-dev test:matrix -- --filter=MyTest
+./vendor/bin/omnia-dev test:matrix /path/to/module --drupal=10 -- --filter=MyTest --stop-on-failure
 
 # Force rebuilding cached test-matrix Docker images without cache
-./vendor/bin/omnia-dev test-matrix --rebuild
+./vendor/bin/omnia-dev test:matrix --rebuild
 ```
 
 ### 3. Composer Scripts Integration

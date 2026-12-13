@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpUnused */
 
-namespace Drupal\omnia_dev\Command;
+namespace Drupal\omnia_dev\Command\Cli;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -12,13 +12,12 @@ use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 
 #[AsCommand(
-    name: 'global:link',
-    description: 'Permanently links the omnia-dev CLI binary into a directory on your PATH.',
-    aliases: ['self:link', 'install-global'],
+    name: 'cli:install',
+    description: 'Installs the omnia-dev CLI binary onto your PATH (symlink on Unix, shim on Windows).',
 )]
-class GlobalLinkCommand extends Command
+class InstallCommand extends Command
 {
-    private const string SHIM_MARKER = 'Managed by omnia-dev global:link';
+    private const string SHIM_MARKER = 'Managed by omnia-dev cli:install';
 
     protected function configure(): void
     {
@@ -43,10 +42,10 @@ class GlobalLinkCommand extends Command
                 'Replace an existing symlink, shim, or file at the target path'
             )
             ->addOption(
-                'unlink',
+                'uninstall',
                 'u',
                 InputOption::VALUE_NONE,
-                'Remove the global symlink or shim instead of creating it'
+                'Remove the installed global symlink or shim instead of creating it'
             )
             ->setHelp(<<<'HELP'
                 The <info>%command.name%</info> command permanently exposes this <comment>omnia-dev</comment>
@@ -61,10 +60,10 @@ class GlobalLinkCommand extends Command
                   <info>composer global require esn-cy/omnia-dev</info>
 
                 Examples:
-                  <info>./bin/omnia-dev global:link</info>
-                  <info>php bin/omnia-dev global:link</info>
-                  <info>./bin/omnia-dev global:link --dir=/usr/local/bin --force</info>
-                  <info>omnia-dev global:link --unlink</info>
+                  <info>./bin/omnia-dev cli:install</info>
+                  <info>php bin/omnia-dev cli:install</info>
+                  <info>./bin/omnia-dev cli:install --dir=/usr/local/bin --force</info>
+                  <info>omnia-dev cli:install --uninstall</info>
                 HELP
             );
     }
@@ -72,9 +71,9 @@ class GlobalLinkCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $io->title('Omnia Dev: Global CLI Link');
+        $io->title('Omnia Dev: Global CLI Install');
 
-        $binaryPath = realpath(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'omnia-dev');
+        $binaryPath = realpath(dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'omnia-dev');
         if ($binaryPath === false || !is_file($binaryPath)) {
             $io->error('Could not locate bin/omnia-dev binary.');
             return Command::FAILURE;
@@ -105,7 +104,7 @@ class GlobalLinkCommand extends Command
     {
         $linkPath = rtrim($targetDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $binName;
 
-        if ($input->getOption('unlink')) {
+        if ($input->getOption('uninstall')) {
             if (!is_link($linkPath) && !file_exists($linkPath)) {
                 $io->warning(sprintf('No link found at %s.', $linkPath));
                 return Command::SUCCESS;
@@ -166,7 +165,7 @@ class GlobalLinkCommand extends Command
         $io->definitionList(
             ['Symlink' => $linkPath],
             ['Target' => $binaryPath],
-            ['Usage' => sprintf('%s scaffold', $binName)],
+            ['Usage' => sprintf('%s project:scaffold', $binName)],
         );
 
         return Command::SUCCESS;
@@ -191,7 +190,7 @@ class GlobalLinkCommand extends Command
         $batPath = $normalizedDir . DIRECTORY_SEPARATOR . $batName;
         $posixShimPath = $normalizedDir . DIRECTORY_SEPARATOR . $baseName;
 
-        if ($input->getOption('unlink')) {
+        if ($input->getOption('uninstall')) {
             $batExists = is_link($batPath) || file_exists($batPath);
             $posixExists = is_link($posixShimPath) || file_exists($posixShimPath);
 
@@ -208,7 +207,7 @@ class GlobalLinkCommand extends Command
 
                 if (!is_link($path) && !$this->isManagedShim($path)) {
                     $io->error(sprintf(
-                        'Refusing to remove "%s" because it was not created by omnia-dev global:link.',
+                        'Refusing to remove "%s" because it was not created by omnia-dev cli:install.',
                         $path
                     ));
                     return Command::FAILURE;
@@ -286,7 +285,7 @@ class GlobalLinkCommand extends Command
         $rows = [
             ['Windows shim' => $batPath],
             ['Target' => $binaryPath],
-            ['Usage' => sprintf('%s scaffold', $baseName)],
+            ['Usage' => sprintf('%s project:scaffold', $baseName)],
         ];
         if ($posixCreated) {
             $rows[] = ['Git Bash shim' => $posixShimPath];

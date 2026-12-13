@@ -1,6 +1,6 @@
 <?php /** @noinspection PhpUnused */
 
-namespace Drupal\omnia_dev\Command;
+namespace Drupal\omnia_dev\Command\Ddev;
 
 use Drupal\omnia_dev\Service\DdevManager;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -11,7 +11,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'uli',
+    name: 'ddev:uli',
     description: 'Generates a one-time admin login link for the DDEV test environment.',
 )]
 class UliCommand extends Command
