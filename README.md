@@ -29,6 +29,9 @@ environments powered by **ESN Satellite 5**.
       mismatches.
 - **Automated Drupal & Satellite Installation**: Runs `drush site:install satellite`, enables your custom module or
   theme (setting custom themes as default), and prints a one-time admin login link.
+- **Global CLI Support (`global:link`)**: Install globally via Composer (`composer global require esn-cy/omnia-dev`) or
+  permanently symlink a local checkout into your `PATH` (`./bin/omnia-dev global:link`) so `omnia-dev` is available
+  anywhere.
 - **Cross-Platform Local Test-Matrix Runner (`test-matrix`)**: Runs PHPUnit inside isolated Docker/Podman containers
   across **Drupal 10** and **Drupal 11** and supported PHP versions (`8.3`, `8.4`, `8.5`) without modifying your host
   PHP version, `composer.json`, `composer.lock`, or `vendor/`.
@@ -44,6 +47,31 @@ environments powered by **ESN Satellite 5**.
 ---
 
 ## Installation
+
+### Global Installation (Recommended for Multi-Repo Use)
+
+Install `omnia-dev` globally via Composer so you can run `omnia-dev` from any directory:
+
+```bash
+composer global require esn-cy/omnia-dev
+```
+
+Ensure Composer's global bin directory is in your `PATH` (e.g., add `export PATH="$(composer global config bin-dir --absolute):$PATH"` to `~/.zshrc` or `~/.bashrc`).
+
+Alternatively, if you have a local checkout of `omnia-dev`, permanently link it into your `PATH` (creates a symlink on macOS/Linux, or a `.bat` + Git Bash shim on Windows):
+
+```bash
+# macOS / Linux
+./bin/omnia-dev global:link
+
+# Windows (PowerShell / CMD)
+php bin/omnia-dev global:link
+
+# Remove later with:
+omnia-dev global:link --unlink
+```
+
+### Per-Project Installation
 
 Add `omnia-dev` to your Drupal module's `composer.json` under `require-dev`:
 

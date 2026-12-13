@@ -1,11 +1,13 @@
 #!/usr/bin/env php
 <?php
 
-// Check autoload locations
-$autoloadLocations = [
-    __DIR__ . '/../vendor/autoload.php',
-    __DIR__ . '/../../../autoload.php',
-];
+// Check autoload locations (Composer 2.2+ global/local proxy, standalone repo, or vendor install)
+$autoloadLocations = [];
+if (isset($GLOBALS['_composer_autoload_path']) && is_string($GLOBALS['_composer_autoload_path'])) {
+    $autoloadLocations[] = $GLOBALS['_composer_autoload_path'];
+}
+$autoloadLocations[] = __DIR__ . '/../vendor/autoload.php';
+$autoloadLocations[] = __DIR__ . '/../../../autoload.php';
 
 $autoloaderFound = false;
 foreach ($autoloadLocations as $autoload) {
